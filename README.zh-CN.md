@@ -18,12 +18,14 @@ Plasma 6 使用的一些色组，在 Plasma 5 时代的 Gruvbox 移植中通常�
 这些色组缺失时，KDE 会回退到 Breeze 默认色，导致标题栏层次消失、Tooltip
 变成白色、锁屏变蓝灰，以及不同组件的 Header 颜色不一致。
 
-本项目基于 Gruvbox 官方调色板提供 6 个完整的 `.colors` 文件：
+本项目基于 Gruvbox 官方调色板提供 6 个完整的 `.colors` 文件，以及匹配的
+Konsole 配色：
 
 - 包含 Plasma 6 的全部 7 个色组，每组 12 个角色；
 - 完整的 `[Colors:Header]` 与 `[Colors:Header][Inactive]`；
 - 匹配的 `[Colors:Complementary]` 与 `[Colors:Tooltip]`；
 - 与 Header 一致的 `[WM]` 标题栏颜色；
+- Konsole Dark 与 Light 配色；
 - Active 状态文字角色满足 WCAG AA 4.5:1；
 - 所有文件由仓库内的脚本生成并校验。
 
@@ -41,6 +43,9 @@ Plasma 6 使用的一些色组，在 Plasma 5 时代的 Gruvbox 移植中通常�
 深色方案使用亮橙色 `#fe8019` 作为选择色，浅色方案使用焦橙色
 `#af3a03`。当强调色模式设为 **“从配色方案”** 时，该颜色同时作为
 Plasma 强调色。所有 Active 状态文字角色的最低对比度为 4.5:1。
+
+匹配的 Konsole 配色位于 `konsole/GruvboxDark.colorscheme` 和
+`konsole/GruvboxLight.colorscheme`。
 
 ## 安装
 
@@ -82,12 +87,25 @@ plasma-apply-colorscheme GruvboxDark
 该命令会应用配色，但不会重置已有的自定义强调色。应用后仍需在系统设置中
 确认强调色选项。
 
+### Konsole
+
+`konsole/` 目录提供匹配的 ANSI 配色：
+
+```bash
+mkdir -p ~/.local/share/konsole
+cp konsole/*.colorscheme ~/.local/share/konsole/
+```
+
+在 Konsole 中打开 **设置 → 编辑当前配置文件 → 外观**，选择
+`Gruvbox Dark` 或 `Gruvbox Light`。
+
 ## 兼容性
 
 | 组件 | 状态 |
 |---|---|
 | KDE Plasma 6.x | 支持 |
 | KDE Frameworks 6 | 支持 |
+| Konsole（KF6 版本） | 支持 |
 | KDE Plasma 5 | 不支持 |
 | Qt 5 应用 | 不在本项目支持范围内 |
 
@@ -139,6 +157,7 @@ Colors:Header         标题栏和应用内 header bar
 ```bash
 python3 tools/check_scheme.py
 python3 tools/generate.py --check
+python3 tools/generate_konsole.py --check
 ```
 
 `check_scheme.py` 会验证：
@@ -147,6 +166,8 @@ python3 tools/generate.py --check
 - `[General] ColorScheme` 是否与文件名一致；
 - `[Colors:Header][Inactive]` 是否存在；
 - Active 状态的所有文字角色是否达到 4.5:1。
+
+`generate_konsole.py --check` 会验证 Konsole 配色段落和前景对比度。
 
 当前结果：
 
@@ -159,6 +180,7 @@ ok   GruvboxLightHard.colors
 ok   GruvboxLightSoft.colors
 
 6 file(s) passed.
+Konsole schemes passed.
 ```
 
 开发过程中还会使用 KDE Frameworks 的 `KColorScheme` 直接加载生成文件，
@@ -174,10 +196,12 @@ Breeze 默认值。
 
 ```bash
 python3 -m pip install -r requirements.txt   # 可选，仅预览图需要
-python3 tools/generate.py          # 重新生成 color-schemes/*.colors
-python3 tools/generate.py --check  # 重新生成并检查对比度
-python3 tools/check_scheme.py      # 校验已提交的方案
-python3 tools/render_preview.py    # 重新生成预览图
+python3 tools/generate.py            # 重新生成 color-schemes/*.colors
+python3 tools/generate.py --check    # 重新生成并检查 Plasma 对比度
+python3 tools/generate_konsole.py    # 重新生成 konsole/*.colorscheme
+python3 tools/generate_konsole.py --check
+python3 tools/check_scheme.py        # 校验已提交的 Plasma 方案
+python3 tools/render_preview.py      # 重新生成预览图
 ```
 
 生成后的 `.colors` 文件会提交到仓库。修改配色时应编辑
@@ -186,7 +210,8 @@ python3 tools/render_preview.py    # 重新生成预览图
 ### 仓库结构
 
 ```
-color-schemes/   生成的 .colors 文件
+color-schemes/   生成的 Plasma .colors 文件
+konsole/         生成的 Konsole .colorscheme 文件
 docs/            格式参考与设计说明
 preview/         生成的预览图
 tools/           生成器、校验器和预览渲染器
@@ -194,22 +219,23 @@ tools/           生成器、校验器和预览渲染器
 
 ## 范围
 
-本仓库只包含配色方案，不包含：
+本仓库只包含 Plasma 与 Konsole 配色，不包含：
 
 - Plasma 样式（desktop theme）或面板 SVG；
 - 窗口装饰；
 - 图标或光标主题；
 - GTK 主题；
-- Konsole 配色；
-- SDDM 登录主题。
+- SDDM 登录主题；
+- Konsole 配置、字体或窗口设置。
 
 `.colors` 文件控制 Qt/KDE 应用的调色板。Plasma 面板和 plasmoid 可能使用
 当前 Plasma 样式自带的 `colors` 文件。Breeze 样式自带 `colors`，因此仅安装
 Gruvbox 配色不会自动改变 Breeze 面板背景；完整桌面效果需要搭配适配
 Plasma 6 的 Gruvbox Plasma 样式。
 
-窗口装饰、GTK 应用、Konsole、SDDM 和 Flatpak 应用都有各自的主题机制，
-不在本项目范围内。
+窗口装饰、GTK 应用、SDDM 和 Flatpak 应用都有各自的主题机制，不在本项目
+范围内。Konsole 配色已包含在本项目中，但配置文件、字体和窗口设置仍由
+Konsole 管理。
 
 ## 相关项目
 

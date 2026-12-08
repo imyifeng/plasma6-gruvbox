@@ -27,21 +27,23 @@ and validator.
 
 ```bash
 python3 tools/generate.py
+python3 tools/generate_konsole.py
 python3 tools/check_scheme.py
 python3 tools/render_preview.py
 ```
 
 ## Generated files
 
-Files under `color-schemes/` are generated. Do not edit them by hand. Change
-the palette or mapping in `tools/generate.py`, then regenerate:
+Files under `color-schemes/` and `konsole/` are generated. Do not edit them
+by hand. Change the palette or mapping in the generator, then regenerate:
 
 ```bash
 python3 tools/generate.py --check
+python3 tools/generate_konsole.py --check
 ```
 
 The preview image under `preview/` is also generated from the committed
-schemes.
+Plasma schemes.
 
 ## Adding or changing a scheme
 
@@ -56,8 +58,16 @@ A scheme is expected to:
 - keep active text at 4.5:1 or better against its normal background;
 - keep selection foreground/background at 4.5:1 or better.
 
-`python3 tools/check_scheme.py` enforces the structural and contrast
-requirements.
+Konsole schemes should define:
+
+- `Background`, `BackgroundFaint`, and `BackgroundIntense`;
+- `Foreground`, `ForegroundFaint`, and `ForegroundIntense`;
+- `Color0` through `Color7`, each with `Faint` and `Intense` variants;
+- a `[General] Description`.
+
+`python3 tools/check_scheme.py` and
+`python3 tools/generate_konsole.py --check` enforce the structural and
+contrast requirements.
 
 ## Design guidelines
 
@@ -76,14 +86,19 @@ requirements.
 Before opening a pull request:
 
 1. Run `python3 tools/generate.py --check`.
-2. Run `python3 tools/check_scheme.py`.
-3. Regenerate the preview if visible colors changed.
-4. Apply the scheme on a Plasma 6 session and check:
+2. Run `python3 tools/generate_konsole.py --check`.
+3. Run `python3 tools/check_scheme.py`.
+4. Regenerate the preview if visible colors changed.
+5. Apply the Plasma scheme on a Plasma 6 session and check:
    - titlebar and header bar colors;
    - tooltips;
    - selected text in Dolphin, Kate, and System Settings;
    - the logout screen or lock screen (Complementary colors);
    - inactive window appearance.
+6. Apply the Konsole scheme in a Konsole profile and check:
+   - normal and bold ANSI colors;
+   - selection and cursor visibility;
+   - light and dark terminal backgrounds.
 
 ## Pull requests
 

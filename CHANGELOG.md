@@ -7,6 +7,11 @@ and the project uses [Semantic Versioning](https://semver.org/).
 
 ## [Unreleased]
 
+### Added
+
+- Konsole color schemes for Gruvbox Dark and Gruvbox Light.
+- Konsole scheme generator and validation.
+
 ## [1.0.0] - 2026-12-08
 
 ### Added
